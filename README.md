@@ -11,6 +11,17 @@ pnpm dev
 
 Open http://localhost:3000
 
+## 🚀 Deploy
+
+The app is a static SPA served as an assets-only Cloudflare Worker (`chess-online`) on
+https://chess.nandanvarma.com. The `VITE_PUBLIC_FIREBASE_*` variables (see `.env.example`) are
+public build-time values and must be present when building.
+
+```bash
+pnpm build
+pnpm deploy
+```
+
 ## ✨ Features
 
 - **Play vs AI** - Challenge the computer with js-chess-engine
@@ -21,10 +32,11 @@ Open http://localhost:3000
 
 ## 🛠️ Tech Stack
 
-- **Framework**: [TanStack Start](https://tanstack.com/start/latest) - React framework with SSR support
+- **Framework**: [TanStack Router](https://tanstack.com/router/latest) - Type-safe React SPA routing
 - **Build Tool**: [Vite](https://vite.dev) - Next generation frontend tooling
+- **Hosting**: [Cloudflare Workers](https://workers.cloudflare.com) - Static assets
 - **React**: 19 - Latest React with improved performance
-- **TypeScript**: 6 - Strict type checking
+- **TypeScript**: 7 - Strict type checking
 - **Styling**: Tailwind CSS 4 - Utility-first CSS
 - **UI Components**: Radix UI + custom components
 - **Database**: Firebase Realtime Database - Real-time game synchronization
