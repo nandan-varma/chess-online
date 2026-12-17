@@ -2,7 +2,7 @@ allowBuilds:
   "@firebase/util": true
   esbuild: true
   protobufjs: false
-approveBuilds: true
+  workerd: true
 # Transitive packages pinned to the first patched versions of open advisories.
 overrides:
   seroval: ">=1.6.11"

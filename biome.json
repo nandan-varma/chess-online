@@ -39,12 +39,6 @@
       "linter": {
         "enabled": false
       }
-    },
-    {
-      "includes": ["src/public/**/*.svg"],
-      "linter": {
-        "enabled": false
-      }
     }
   ]
 }
