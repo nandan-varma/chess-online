@@ -3,7 +3,6 @@ allowBuilds:
   esbuild: true
   protobufjs: false
   workerd: true
-approveBuilds: true
 # Transitive packages pinned to the first patched versions of open advisories.
 overrides:
   seroval: ">=1.6.11"
