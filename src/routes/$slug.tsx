@@ -20,24 +20,22 @@ import Chessboard from '@/components/chessboard';
 import { useAuthState } from '@/components/providers/auth';
 import { Button } from '@/components/ui/button';
 import { database } from '@/lib/firebase';
+import { useSeo } from '@/lib/seo';
 import type { ChessMove, GameData, PlayerColor, SquareStyles } from '@/types';
 
 export const Route = createFileRoute('/$slug')({
   component: MultiplayerGame,
-  head: () => ({
-    meta: [
-      { title: 'Online Multiplayer - Chess Online' },
-      {
-        name: 'description',
-        content: 'Play chess online with friends in real-time.',
-      },
-    ],
-  }),
 });
 
 function MultiplayerGame() {
   const navigate = useNavigate();
   const { slug } = Route.useParams();
+  useSeo({
+    title: 'Chess Online: Online Multiplayer Game',
+    description: 'Play a private game of chess with a friend in real time.',
+    path: `/${slug}`,
+    noindex: true,
+  });
   const { user, loading } = useAuthState();
   const userId = user?.uid ?? null;
 

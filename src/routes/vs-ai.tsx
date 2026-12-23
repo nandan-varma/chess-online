@@ -17,6 +17,7 @@ import { useCallback, useState } from 'react';
 import { toast } from 'sonner';
 import Chessboard from '@/components/chessboard';
 import { Button } from '@/components/ui/button';
+import { useSeo } from '@/lib/seo';
 import type { ChessMove, SquareStyles } from '@/types';
 
 /**
@@ -24,18 +25,6 @@ import type { ChessMove, SquareStyles } from '@/types';
  */
 export const Route = createFileRoute('/vs-ai')({
   component: VsAIGame,
-  head: () => ({
-    meta: [
-      {
-        title: 'Play vs AI - Chess Online',
-      },
-      {
-        name: 'description',
-        content:
-          'Challenge the AI in a game of chess. Various difficulty levels available.',
-      },
-    ],
-  }),
 });
 
 /**
@@ -63,6 +52,12 @@ const formatMove = (moveCoord: Record<string, string>): ChessMove => {
  * VS AI game component
  */
 function VsAIGame() {
+  useSeo({
+    title: 'Chess Online: Play Against the AI',
+    description:
+      'Play chess against the computer at adjustable difficulty levels, with undo, board flip and a fresh game in one click. Free and no account needed.',
+    path: '/vs-ai',
+  });
   const [fen, setFen] = useState('start');
   const [game] = useState(() => new Chess());
   const [engine, setEngine] = useState(() => new Game());

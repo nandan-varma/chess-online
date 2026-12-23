@@ -19,29 +19,25 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { auth } from '@/lib/firebase';
+import { useSeo } from '@/lib/seo';
 
 /**
  * Route configuration
  */
 export const Route = createFileRoute('/signup')({
   component: SignupPage,
-  head: () => ({
-    meta: [
-      {
-        title: 'Sign Up - Chess Online',
-      },
-      {
-        name: 'description',
-        content: 'Create a new Chess Online account.',
-      },
-    ],
-  }),
 });
 
 /**
  * Signup page component
  */
 function SignupPage() {
+  useSeo({
+    title: 'Chess Online: Sign Up',
+    description: 'Create a new Chess Online account.',
+    path: '/signup',
+    noindex: true,
+  });
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');

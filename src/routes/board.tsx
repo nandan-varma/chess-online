@@ -16,6 +16,7 @@ import { useCallback, useState } from 'react';
 import { toast } from 'sonner';
 import Chessboard from '@/components/chessboard';
 import { Button } from '@/components/ui/button';
+import { useSeo } from '@/lib/seo';
 import type { ChessMove, SquareStyles } from '@/types';
 
 /**
@@ -23,23 +24,18 @@ import type { ChessMove, SquareStyles } from '@/types';
  */
 export const Route = createFileRoute('/board')({
   component: LocalBoard,
-  head: () => ({
-    meta: [
-      {
-        title: 'Local Game - Chess Online',
-      },
-      {
-        name: 'description',
-        content: 'Play chess locally on the same device with a friend.',
-      },
-    ],
-  }),
 });
 
 /**
  * Local board game component
  */
 function LocalBoard() {
+  useSeo({
+    title: 'Chess Online: Local Two-Player Game',
+    description:
+      'Play two-player chess locally on one device: drag and drop pieces, undo moves, reset the board and flip sides. No account or download needed.',
+    path: '/board',
+  });
   const [fen, setFen] = useState('start');
   const [game] = useState(() => new Chess());
   const [squareStyles, setSquareStyles] = useState<SquareStyles>({});

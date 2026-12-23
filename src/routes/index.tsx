@@ -13,6 +13,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
+import { useSeo } from '@/lib/seo';
 import HomeClientCard from './-HomeClientCard';
 
 /**
@@ -20,24 +21,18 @@ import HomeClientCard from './-HomeClientCard';
  */
 export const Route = createFileRoute('/')({
   component: Home,
-  head: () => ({
-    meta: [
-      {
-        title: 'Chess Online - Play with Friends or AI',
-      },
-      {
-        name: 'description',
-        content:
-          'Play chess online with friends or challenge the AI. Free online chess game with multiplayer support.',
-      },
-    ],
-  }),
 });
 
 /**
  * Home page component
  */
 function Home() {
+  useSeo({
+    title: 'Chess Online: Play with Friends or the AI',
+    description:
+      'Play free online chess with friends in real time, share one board for local two-player games, or challenge the AI at adjustable difficulty levels.',
+    path: '/',
+  });
   const currentYear = new Date().getFullYear();
 
   return (
@@ -111,7 +106,13 @@ function Home() {
       </div>
 
       <footer className="py-4 text-center text-sm text-muted-foreground border-t">
-        &copy; {currentYear} Nandan Varma
+        &copy; {currentYear}{' '}
+        <a
+          href="https://www.nandan.fyi/projects/chess"
+          className="transition-colors hover:text-foreground"
+        >
+          Nandan Varma
+        </a>
       </footer>
     </div>
   );

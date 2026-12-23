@@ -1,4 +1,7 @@
 User-agent: *
-Allow: /
+Allow: /$
+Allow: /board$
+Allow: /vs-ai$
+Disallow: /
 
 Sitemap: https://chess.nandanvarma.com/sitemap.xml
