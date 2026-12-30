@@ -11,7 +11,9 @@
     "deploy": "cf deploy",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:rules": "pnpm dlx firebase-tools@16 emulators:exec --only database --project chess-nandanvarma \"node --test tests/\"",
+    "deploy:rules": "pnpm dlx firebase-tools@16 deploy --only database --project chess-nandanvarma"
   },
   "dependencies": {
     "@fortawesome/fontawesome-svg-core": "^7.3.1",

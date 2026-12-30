@@ -1,0 +1,16 @@
+{
+  "rules": {
+    "games": {
+      "$gameId": {
+        ".read": "auth != null",
+        ".write": "auth != null && (!data.exists() ? newData.child('createdBy').val() === auth.uid : (newData.exists() && newData.child('createdBy').val() === data.child('createdBy').val() && (auth.uid === data.child('createdBy').val() || auth.uid === data.child('opponent').val() || (!data.child('opponent').exists() && newData.child('opponent').val() === auth.uid))))"
+      }
+    },
+    "chain": {
+      "$gameId": {
+        ".read": "auth != null",
+        ".write": "auth != null && (!data.exists() ? newData.child('hostUid').val() === auth.uid : (newData.exists() && newData.child('hostUid').val() === data.child('hostUid').val() && (auth.uid === data.child('hostUid').val() || auth.uid === data.child('joinerUid').val() || (!data.child('joinerUid').exists() && newData.child('joinerUid').val() === auth.uid))))"
+      }
+    }
+  }
+}

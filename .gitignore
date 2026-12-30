@@ -34,3 +34,4 @@ dist/
 !.dev.vars.example
 .dev.vars*
 worker-configuration.d.ts
+*-debug.log
