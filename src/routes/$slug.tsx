@@ -133,7 +133,7 @@ function MultiplayerGame() {
   }, [isInitialized]);
 
   const handleMove = useCallback(
-    (move: ChessMove) => {
+    async (move: ChessMove) => {
       if (gameRef.current.turn() !== color) {
         toast.warning("It's not your turn!");
         return;
@@ -155,7 +155,13 @@ function MultiplayerGame() {
         setFen(newFen);
 
         if (gameDbRef.current && gameData) {
-          set(gameDbRef.current, { ...gameData, FEN: newFen });
+          const latest = (
+            await get(gameDbRef.current)
+          ).val() as GameData | null;
+          await set(gameDbRef.current, {
+            ...(latest ?? gameData),
+            FEN: newFen,
+          });
         }
 
         if (gameRef.current.isCheckmate()) {
@@ -219,14 +225,20 @@ function MultiplayerGame() {
 
   const onMouseOutSquare = useCallback(() => setSquareStyles({}), []);
 
-  const handleResetClick = useCallback(() => {
+  const handleResetClick = useCallback(async () => {
     if (!gameDbRef.current || !gameData) return;
     setSquareStyles({});
     gameRef.current.reset();
     const newFen = gameRef.current.fen();
     setFen(newFen);
-    set(gameDbRef.current, { ...gameData, FEN: newFen });
-    toast.info('Game has been reset');
+    try {
+      const latest = (await get(gameDbRef.current)).val() as GameData | null;
+      await set(gameDbRef.current, { ...(latest ?? gameData), FEN: newFen });
+      toast.info('Game has been reset');
+    } catch (error) {
+      console.error('Reset error:', error);
+      toast.error('Failed to reset game');
+    }
   }, [gameData]);
 
   if (loading || !userId || !isInitialized) {

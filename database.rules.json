@@ -3,7 +3,7 @@
     "games": {
       "$gameId": {
         ".read": "auth != null",
-        ".write": "auth != null && (!data.exists() ? newData.child('createdBy').val() === auth.uid : (newData.exists() && newData.child('createdBy').val() === data.child('createdBy').val() && (auth.uid === data.child('createdBy').val() || auth.uid === data.child('opponent').val() || (!data.child('opponent').exists() && newData.child('opponent').val() === auth.uid))))"
+        ".write": "auth != null && (!data.exists() ? newData.child('createdBy').val() === auth.uid : (newData.exists() && newData.child('createdBy').val() === data.child('createdBy').val() && (!data.child('opponent').exists() || newData.child('opponent').val() === data.child('opponent').val()) && (auth.uid === data.child('createdBy').val() || auth.uid === data.child('opponent').val() || (!data.child('opponent').exists() && newData.child('opponent').val() === auth.uid))))"
       }
     },
     "signals": {
@@ -11,10 +11,10 @@
         ".read": "auth != null",
         ".write": "auth != null && !newData.exists() && (data.child('hostUid').val() === auth.uid || data.child('guestUid').val() === auth.uid)",
         "hostUid": {
-          ".write": "auth != null && newData.val() === auth.uid && (!data.exists() || data.val() === auth.uid)"
+          ".write": "auth != null && ((newData.val() === auth.uid && (!data.exists() || data.val() === auth.uid)) || (!newData.exists() && data.val() === auth.uid))"
         },
         "guestUid": {
-          ".write": "auth != null && newData.val() === auth.uid && (!data.exists() || data.val() === auth.uid)"
+          ".write": "auth != null && ((newData.val() === auth.uid && (!data.exists() || data.val() === auth.uid)) || (!newData.exists() && data.val() === auth.uid))"
         },
         "offer": {
           ".write": "auth != null && data.parent().child('hostUid').val() === auth.uid"
@@ -36,14 +36,15 @@
       "games": {
         "$roomId": {
           ".read": "auth != null",
-          ".write": "auth != null && newData.exists() && (!data.exists() ? (newData.child('hostUid').val() === auth.uid && newData.child('players').child(auth.uid).child('slot').val() === 0 && !newData.child('guestUid').exists()) : (data.child('hostUid').exists() && newData.child('hostUid').val() === data.child('hostUid').val() && (auth.uid === data.child('hostUid').val() || auth.uid === data.child('guestUid').val()) && newData.child('players').child(data.child('hostUid').val()).exists() && (!data.child('guestUid').exists() || newData.child('players').child(data.child('guestUid').val()).exists())))",
+          ".write": "auth != null && newData.exists() && (!data.exists() ? (newData.child('hostUid').val() === auth.uid && newData.child('players').child(auth.uid).child('slot').val() === 0 && !newData.child('guestUid').exists()) : (data.child('hostUid').exists() && newData.child('hostUid').val() === data.child('hostUid').val() && (auth.uid === data.child('hostUid').val() || auth.uid === data.child('guestUid').val()) && newData.child('players').child(data.child('hostUid').val()).exists() && newData.child('players').child(data.child('hostUid').val()).child('slot').val() === data.child('players').child(data.child('hostUid').val()).child('slot').val() && newData.child('players').child(data.child('hostUid').val()).child('joinedAt').val() === data.child('players').child(data.child('hostUid').val()).child('joinedAt').val() && (!data.child('guestUid').exists() || newData.child('guestUid').val() === data.child('guestUid').val()) && (!data.child('guestUid').exists() || (newData.child('players').child(data.child('guestUid').val()).exists() && newData.child('players').child(data.child('guestUid').val()).child('slot').val() === data.child('players').child(data.child('guestUid').val()).child('slot').val() && newData.child('players').child(data.child('guestUid').val()).child('joinedAt').val() === data.child('players').child(data.child('guestUid').val()).child('joinedAt').val()))))",
           "guestUid": {
-            ".write": "auth != null && data.parent().exists() && !data.exists() && newData.val() === auth.uid",
+            ".write": "auth != null && data.parent().exists() && data.parent().child('hostUid').exists() && !data.exists() && newData.val() === auth.uid",
             ".validate": "!data.exists() || newData.val() === data.val()"
           },
           "players": {
             "$uid": {
-              ".write": "auth != null && $uid === auth.uid && !data.exists() && newData.child('slot').val() === 1 && newData.parent().parent().child('guestUid').val() === auth.uid && !data.parent().parent().child('guestUid').exists()",
+              ".write": "auth != null && $uid === auth.uid && !data.exists() && newData.child('slot').val() === 1 && data.parent().parent().child('hostUid').exists() && newData.parent().parent().child('guestUid').val() === auth.uid && !data.parent().parent().child('guestUid').exists()",
+              ".validate": "$uid === newData.parent().parent().child('hostUid').val() || $uid === newData.parent().parent().child('guestUid').val()",
               "slot": {
                 ".validate": "!data.exists() || newData.val() === data.val()"
               },
@@ -58,7 +59,7 @@
     "chain": {
       "$gameId": {
         ".read": "auth != null",
-        ".write": "auth != null && (!data.exists() ? newData.child('hostUid').val() === auth.uid : (newData.exists() && newData.child('hostUid').val() === data.child('hostUid').val() && (auth.uid === data.child('hostUid').val() || auth.uid === data.child('joinerUid').val() || (!data.child('joinerUid').exists() && newData.child('joinerUid').val() === auth.uid))))"
+        ".write": "auth != null && (!data.exists() ? (newData.child('hostUid').val() === auth.uid && !newData.child('joinerUid').exists()) : (newData.exists() && data.child('hostUid').exists() && newData.child('hostUid').val() === data.child('hostUid').val() && (!data.child('joinerUid').exists() || newData.child('joinerUid').val() === data.child('joinerUid').val()) && (auth.uid === data.child('hostUid').val() || auth.uid === data.child('joinerUid').val() || (!data.child('joinerUid').exists() && newData.child('joinerUid').val() === auth.uid))))"
       }
     }
   }
