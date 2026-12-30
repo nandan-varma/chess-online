@@ -32,6 +32,29 @@
         }
       }
     },
+    "vaikuntapali": {
+      "games": {
+        "$roomId": {
+          ".read": "auth != null",
+          ".write": "auth != null && newData.exists() && (!data.exists() ? (newData.child('hostUid').val() === auth.uid && newData.child('players').child(auth.uid).child('slot').val() === 0 && !newData.child('guestUid').exists()) : (data.child('hostUid').exists() && newData.child('hostUid').val() === data.child('hostUid').val() && (auth.uid === data.child('hostUid').val() || auth.uid === data.child('guestUid').val()) && newData.child('players').child(data.child('hostUid').val()).exists() && (!data.child('guestUid').exists() || newData.child('players').child(data.child('guestUid').val()).exists())))",
+          "guestUid": {
+            ".write": "auth != null && data.parent().exists() && !data.exists() && newData.val() === auth.uid",
+            ".validate": "!data.exists() || newData.val() === data.val()"
+          },
+          "players": {
+            "$uid": {
+              ".write": "auth != null && $uid === auth.uid && !data.exists() && newData.child('slot').val() === 1 && newData.parent().parent().child('guestUid').val() === auth.uid && !data.parent().parent().child('guestUid').exists()",
+              "slot": {
+                ".validate": "!data.exists() || newData.val() === data.val()"
+              },
+              "joinedAt": {
+                ".validate": "!data.exists() || newData.val() === data.val()"
+              }
+            }
+          }
+        }
+      }
+    },
     "chain": {
       "$gameId": {
         ".read": "auth != null",

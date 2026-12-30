@@ -1,5 +1,5 @@
 // Realtime Database rules tests. Run with `pnpm test:rules` (starts the emulator).
-// Covers every app that shares this database: chess-online (games/), chain (chain/) and bingo (signals/).
+// Covers every app that shares this database: chess-online (games/), chain (chain/), bingo (signals/) and vaikuntapali (vaikuntapali/games/).
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { before, test } from 'node:test';
@@ -92,6 +92,31 @@ test('bingo signals: seats gate offer, answer and candidates; seated players cle
   await denied(req('PUT', 'signals/b1', 'bob', { hostUid: 'bob' }));
   await denied(req('DELETE', 'signals/b1', 'carol'));
   await ok(req('DELETE', 'signals/b1', 'bob'));
+});
+
+test('vaikuntapali: create, claim a free slot, play, restart; outsiders blocked', async () => {
+  const p = 'vaikuntapali/games/V1';
+  const room = { positions: [1, 1], currentPlayer: 0, hostUid: 'alice', players: { alice: { slot: 0, joinedAt: 1 } }, createdAt: 1, updatedAt: 1 };
+  await denied(req('PUT', p, 'alice', { ...room, players: { bob: { slot: 0, joinedAt: 1 } } }));
+  await denied(req('PUT', p, 'alice', { ...room, hostUid: 'bob' }));
+  await ok(req('PUT', p, 'alice', room));
+  await ok(req('GET', p, 'bob'));
+  await denied(req('PATCH', p, 'bob', { 'players/bob': { slot: 1, joinedAt: 2 } }));
+  await denied(req('PATCH', p, 'bob', { guestUid: 'bob', 'players/bob': { slot: 0, joinedAt: 2 } }));
+  await ok(req('PATCH', p, 'bob', { guestUid: 'bob', 'players/bob': { slot: 1, joinedAt: 2 } }));
+  await denied(req('PATCH', p, 'carol', { guestUid: 'carol', 'players/carol': { slot: 1, joinedAt: 3 } }));
+  await denied(req('PUT', `${p}/players`, 'carol', { carol: { slot: 0, joinedAt: 3 } }));
+  await denied(req('PATCH', p, 'alice', { guestUid: 'mallory' }));
+  await ok(req('PATCH', '', 'bob', { [`${p}/positions/1`]: 5, [`${p}/currentPlayer`]: 0, [`${p}/lastTurn`]: { turnId: 1 }, [`${p}/updatedAt`]: 2 }));
+  await denied(req('PATCH', '', 'carol', { [`${p}/positions/1`]: 100 }));
+  await ok(req('PATCH', p, 'alice', { positions: [1, 1], currentPlayer: 0, updatedAt: 3 }));
+  await denied(req('PATCH', p, 'alice', { players: { alice: { slot: 0, joinedAt: 1 } } }));
+  await denied(req('PATCH', p, 'alice', { 'players/bob/slot': 0 }));
+  await denied(req('PATCH', p, 'bob', { 'players/alice': null }));
+  await denied(req('PATCH', p, 'bob', { hostUid: 'bob' }));
+  await denied(req('DELETE', p, 'alice'));
+  await ok(req('PUT', 'vaikuntapali/games/OLD', 'owner', { players: { alice: { slot: 0, joinedAt: 1 } } }));
+  await denied(req('PATCH', 'vaikuntapali/games/OLD', 'alice', { currentPlayer: 1 }));
 });
 
 test('chain: games created before uids existed are read-only', async () => {
