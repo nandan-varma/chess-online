@@ -1,5 +1,5 @@
 // Realtime Database rules tests. Run with `pnpm test:rules` (starts the emulator).
-// Covers both apps that share this database: chess-online (games/) and chain (chain/).
+// Covers every app that shares this database: chess-online (games/), chain (chain/) and bingo (signals/).
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { before, test } from 'node:test';
@@ -72,6 +72,26 @@ test('chain: create, join, move, presence, and outsiders are blocked', async () 
   await ok(req('PATCH', 'chain/c1', 'alice', { hostConnected: false }));
   await denied(req('PATCH', 'chain/c1', 'bob', { hostUid: 'bob' }));
   await denied(req('DELETE', 'chain/c1', 'alice'));
+});
+
+test('bingo signals: seats gate offer, answer and candidates; seated players clean up', async () => {
+  await ok(req('PUT', 'signals/b1/hostUid', 'alice', 'alice'));
+  await ok(req('PUT', 'signals/b1/hostUid', 'alice', 'alice'));
+  await denied(req('PUT', 'signals/b1/hostUid', 'carol', 'carol'));
+  await denied(req('PUT', 'signals/b2/hostUid', 'alice', 'bob'));
+  await ok(req('PUT', 'signals/b1/offer', 'alice', { type: 'offer', sdp: 's' }));
+  await denied(req('PUT', 'signals/b1/offer', 'bob', { type: 'offer', sdp: 'x' }));
+  await ok(req('POST', 'signals/b1/candidates/host', 'alice', { candidate: 'c' }));
+  await ok(req('PUT', 'signals/b1/guestUid', 'bob', 'bob'));
+  await denied(req('PUT', 'signals/b1/guestUid', 'carol', 'carol'));
+  await ok(req('GET', 'signals/b1/offer', 'bob'));
+  await ok(req('PUT', 'signals/b1/answer', 'bob', { type: 'answer', sdp: 's' }));
+  await denied(req('PUT', 'signals/b1/answer', 'carol', { type: 'answer', sdp: 'x' }));
+  await ok(req('POST', 'signals/b1/candidates/guest', 'bob', { candidate: 'c' }));
+  await denied(req('POST', 'signals/b1/candidates/guest', 'alice', { candidate: 'x' }));
+  await denied(req('PUT', 'signals/b1', 'bob', { hostUid: 'bob' }));
+  await denied(req('DELETE', 'signals/b1', 'carol'));
+  await ok(req('DELETE', 'signals/b1', 'bob'));
 });
 
 test('chain: games created before uids existed are read-only', async () => {
